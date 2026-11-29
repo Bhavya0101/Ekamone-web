@@ -1,0 +1,680 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deskwala: AI receptionist for clinics in Jaipur</title>
+<meta name="description" content="Deskwala is an AI receptionist for clinics in Jaipur. It answers your clinic's calls in Hindi and English, books appointments and sends you every call.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@100,400..700&family=Mona+Sans:wdth,wght@100..112.5,400..800&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 22 22%27%3E%3Crect width=%2722%27 height=%2722%27 rx=%276%27 fill=%27%231a8a4a%27/%3E%3Crect x=%275.5%27 y=%278%27 width=%272.4%27 height=%276%27 rx=%271.2%27 fill=%27white%27/%3E%3Crect x=%279.8%27 y=%275%27 width=%272.4%27 height=%2712%27 rx=%271.2%27 fill=%27white%27/%3E%3Crect x=%2714.1%27 y=%279%27 width=%272.4%27 height=%274%27 rx=%271.2%27 fill=%27white%27/%3E%3C/svg%3E">
+<style>
+/* Layout: one column on phones; hero = copy + call-me card side by side from 1080px. Tokens from the voice-agent web app (call green, tinted neutrals). */
+:root {
+  --bg: oklch(0.993 0.002 155);
+  --bg-subtle: oklch(0.977 0.004 155);
+  --bg-muted: oklch(0.955 0.006 155);
+  --border: oklch(0.915 0.006 155);
+  --border-strong: oklch(0.85 0.008 155);
+  --text: oklch(0.23 0.014 155);
+  --text-2: oklch(0.42 0.013 155);
+  --text-3: oklch(0.56 0.011 155);
+  --accent: oklch(0.55 0.145 152);
+  --accent-hover: oklch(0.49 0.135 152);
+  --accent-soft: oklch(0.955 0.035 152);
+  --accent-text: oklch(0.43 0.115 152);
+  --on-accent: oklch(0.99 0.005 152);
+  --band: oklch(0.36 0.075 152);
+  --band-text: oklch(0.97 0.01 152);
+  --band-text-2: oklch(0.86 0.03 152);
+  --danger: oklch(0.55 0.19 27);
+  --danger-soft: oklch(0.965 0.025 27);
+  --font: 'Mona Sans', 'Anek Devanagari', ui-sans-serif, system-ui, sans-serif;
+  --font-hi: 'Anek Devanagari', 'Mona Sans', sans-serif;
+  --r: 8px; --r-lg: 12px; --r-xl: 16px;
+  --shadow-sm: 0 1px 2px oklch(0.25 0.02 155 / 0.06);
+  --shadow: 0 1px 2px oklch(0.25 0.02 155 / 0.05), 0 12px 32px -16px oklch(0.25 0.03 155 / 0.22);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --max: 1180px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: oklch(0.18 0.01 155); --bg-subtle: oklch(0.21 0.012 155); --bg-muted: oklch(0.25 0.012 155);
+  --border: oklch(0.3 0.012 155); --border-strong: oklch(0.38 0.014 155);
+  --text: oklch(0.95 0.008 155); --text-2: oklch(0.8 0.012 155); --text-3: oklch(0.66 0.012 155);
+  --accent: oklch(0.66 0.15 152); --accent-hover: oklch(0.72 0.15 152); --accent-soft: oklch(0.3 0.06 152); --accent-text: oklch(0.8 0.13 152);
+  --on-accent: oklch(0.16 0.03 152); --band: oklch(0.3 0.07 152); --band-text: oklch(0.97 0.01 152); --band-text-2: oklch(0.85 0.03 152);
+  --danger: oklch(0.7 0.17 27); --danger-soft: oklch(0.3 0.06 27); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: oklch(0.18 0.01 155); --bg-subtle: oklch(0.21 0.012 155); --bg-muted: oklch(0.25 0.012 155);
+  --border: oklch(0.3 0.012 155); --border-strong: oklch(0.38 0.014 155);
+  --text: oklch(0.95 0.008 155); --text-2: oklch(0.8 0.012 155); --text-3: oklch(0.66 0.012 155);
+  --accent: oklch(0.66 0.15 152); --accent-hover: oklch(0.72 0.15 152); --accent-soft: oklch(0.3 0.06 152); --accent-text: oklch(0.8 0.13 152);
+  --on-accent: oklch(0.16 0.03 152); --band: oklch(0.3 0.07 152); --band-text: oklch(0.97 0.01 152); --band-text-2: oklch(0.85 0.03 152);
+  --danger: oklch(0.7 0.17 27); --danger-soft: oklch(0.3 0.06 27); color-scheme: dark; }
+
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 16px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+h1, h2, h3 { margin: 0; line-height: 1.12; font-weight: 650; letter-spacing: -0.015em; text-wrap: balance; }
+h1, h2 { font-stretch: 108%; letter-spacing: -0.03em; }
+p { margin: 0; text-wrap: pretty; }
+a { color: inherit; }
+:lang(hi) { font-family: var(--font-hi); letter-spacing: 0; font-stretch: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { max-width: var(--max); margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* Buttons + inputs */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; font: inherit; font-size: 14.5px; font-weight: 600; line-height: 1.2; color: var(--on-accent); background: var(--accent); border: 1px solid var(--accent); border-radius: var(--r); box-shadow: var(--shadow-sm); cursor: pointer; text-decoration: none; white-space: nowrap; transition: background .15s, border-color .15s; }
+.btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.btn.large { min-height: 48px; padding: 12px 22px; font-size: 16px; border-radius: 10px; }
+.btn.small { min-height: 34px; padding: 6px 12px; font-size: 14px; }
+.btn.secondary { background: var(--bg); color: var(--text); border-color: var(--border-strong); }
+.btn.secondary:hover { background: var(--bg-subtle); }
+.btn:disabled { opacity: .55; cursor: wait; }
+label { display: block; font-size: 14px; font-weight: 550; margin: 14px 0 6px; }
+input[type=text], input[type=tel] { width: 100%; min-height: 42px; padding: 8px 12px; font: inherit; font-size: 15.5px; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r); box-shadow: var(--shadow-sm); }
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) 22%, transparent); }
+input[aria-invalid=true] { border-color: var(--danger); }
+input[type=checkbox] { width: 17px; height: 17px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.opt { font-weight: 400; color: var(--text-3); margin-left: 4px; }
+.error { color: var(--danger); font-size: 13px; margin-top: 6px; }
+
+/* Header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--border); }
+.top .wrap { display: flex; align-items: center; gap: 32px; padding-block: 12px; }
+.wordmark { display: inline-flex; align-items: center; gap: 9px; font-weight: 700; font-size: 20px; font-stretch: 110%; letter-spacing: -0.02em; text-decoration: none; }
+.wordmark small { font-family: var(--font-hi); font-weight: 500; font-size: 15px; color: var(--text-3); letter-spacing: 0; }
+.nav { display: none; gap: 28px; font-size: 14.5px; font-weight: 500; }
+.nav a { color: var(--text-2); text-decoration: none; }
+.nav a:hover { color: var(--text); }
+.top .btn { margin-left: auto; }
+
+/* Hero */
+.hero { display: grid; gap: 32px; padding-block: 40px 48px; }
+.eyebrow { font-size: 14px; font-weight: 600; color: var(--accent-text); }
+.hero h1 { margin-top: 12px; font-size: clamp(36px, 5.4vw, 60px); font-weight: 700; line-height: 1.04; max-width: 13em; }
+.hero h1 [lang=hi] { color: var(--accent-text); }
+.lede { margin-top: 20px; font-size: 18px; line-height: 1.6; color: var(--text-2); max-width: 34em; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; font-size: 15.5px; }
+.points li, .ticks li { display: flex; gap: 10px; align-items: flex-start; }
+.check { flex: none; margin-top: 2px; }
+
+/* Call-me card */
+.card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r-xl); box-shadow: var(--shadow); scroll-margin-top: 88px; }
+.card form, .card .status { padding: 24px 20px; }
+.card h2 { font-size: 22px; font-stretch: 105%; letter-spacing: -0.02em; }
+.card .sub { margin-top: 6px; color: var(--text-2); font-size: 15px; }
+.consent { display: flex; gap: 10px; font-weight: 400; font-size: 14px; line-height: 1.45; color: var(--text-2); margin-top: 18px; cursor: pointer; }
+.submit { width: 100%; margin-top: 20px; }
+.fine { margin-top: 10px; font-size: 13px; color: var(--text-3); text-align: center; }
+.banner { margin-top: 14px; padding: 10px 12px; border-radius: var(--r); background: var(--danger-soft); color: var(--danger); font-size: 14px; }
+.status-eyebrow { font-size: 13.5px; color: var(--text-3); font-weight: 500; }
+.status-number { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; margin: 2px 0 18px; outline: none; }
+.steps-live { list-style: none; margin: 0; padding: 0; }
+.st { position: relative; display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; align-items: center; padding: 9px 0; color: var(--text-3); }
+.st:not(:last-child)::after { content: ''; position: absolute; left: 11px; top: 31px; height: calc(100% - 22px); width: 2px; background: var(--border); }
+.st.done:not(:last-child)::after { background: var(--accent); }
+.dot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--bg); display: grid; place-items: center; z-index: 1; }
+.st b { font-weight: 550; font-size: 15.5px; }
+.st span:last-child { grid-column: 2; font-size: 14px; color: var(--text-2); }
+.st.done, .st.current { color: var(--text); }
+.st.done .dot { background: var(--accent); border-color: var(--accent); }
+.st.done .dot::after { content: ''; width: 8px; height: 4.5px; border: 2px solid var(--bg); border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
+.st.current .dot { border-color: var(--accent); }
+.st.current .dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: breathe 1.6s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(.6); opacity: .6; } }
+.outcome { margin-top: 8px; padding: 14px 16px; border-radius: var(--r-lg); background: var(--accent-soft); color: var(--accent-text); }
+.outcome.neutral { background: var(--bg-muted); color: var(--text); }
+.outcome strong { display: block; font-size: 16.5px; }
+.outcome p { margin-top: 4px; font-size: 14.5px; color: var(--text-2); }
+.status .btn { width: 100%; margin-top: 18px; }
+.preview-note { margin-top: 12px; font-size: 12.5px; color: var(--text-3); text-align: center; }
+
+/* Call still */
+.showcase { margin: 0; border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--bg-subtle); box-shadow: var(--shadow); overflow: hidden; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 18px; border-bottom: 1px solid var(--border); background: var(--bg); font-size: 13.5px; color: var(--text-2); }
+.live { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--accent-text); }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.bar time { margin-left: auto; font-variant-numeric: tabular-nums; }
+.who { order: 3; flex-basis: 100%; }
+.shot { display: grid; }
+.transcript { display: flex; flex-direction: column; gap: 8px; padding: 20px 18px; min-width: 0; }
+.bubble { padding: 9px 13px; border-radius: 14px; max-width: 85%; font-size: 15px; line-height: 1.45; }
+.bubble.u { align-self: flex-end; background: var(--text); color: var(--bg); border-bottom-right-radius: 4px; }
+.bubble.a { align-self: flex-start; background: var(--bg); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.bubble[lang=hi] { font-size: 16px; }
+.side { padding: 18px; border-top: 1px solid var(--border); background: var(--bg); min-width: 0; }
+.side-title { font-size: 13px; font-weight: 600; color: var(--text-3); }
+.actions { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
+.actions li { display: grid; gap: 1px; padding: 8px 0 8px 26px; position: relative; font-size: 14.5px; font-weight: 550; }
+.actions li span { font-weight: 400; color: var(--text-2); font-size: 14px; }
+.actions li::before { content: ''; position: absolute; left: 0; top: 11px; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-soft); }
+.actions li::after { content: ''; position: absolute; left: 5px; top: 15.5px; width: 6px; height: 3.5px; border: 1.6px solid var(--accent-text); border-top: 0; border-right: 0; transform: rotate(-45deg); }
+.meta { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--border); display: grid; gap: 8px; font-size: 14px; }
+.meta div { display: flex; justify-content: space-between; gap: 12px; }
+.meta dt { color: var(--text-3); }
+.meta dd { margin: 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 1px 9px; border-radius: 999px; font-size: 12.5px; font-weight: 550; background: var(--accent-soft); color: var(--accent-text); }
+.pill::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.example-tag { font-size: 13px; color: var(--text-3); margin-top: 10px; }
+
+/* Sections */
+.section { padding-top: 80px; scroll-margin-top: 56px; }
+.section-title { font-size: clamp(28px, 3.6vw, 40px); font-weight: 680; max-width: 18em; }
+.section-lede { margin-top: 14px; font-size: 17px; color: var(--text-2); max-width: 38em; }
+
+.moments { margin-top: 32px; display: grid; gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; }
+.moments div { background: var(--bg); padding: 20px 22px; }
+.moments b { display: block; font-size: 16.5px; }
+.moments b small { font-weight: 500; color: var(--text-3); font-size: 14px; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.moments p { margin-top: 6px; color: var(--text-2); font-size: 15px; }
+
+.jobs { margin: 32px 0 0; display: grid; gap: 24px; }
+.jobs dt { font-weight: 650; font-size: 17px; }
+.jobs dd { margin: 4px 0 0; color: var(--text-2); max-width: 30em; }
+
+.split { display: grid; gap: 28px; align-items: center; }
+.lang-pair { display: grid; gap: 12px; }
+.lang-pair figure { margin: 0; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg); }
+.lang-pair figcaption { font-size: 13px; font-weight: 600; color: var(--text-3); }
+.lang-pair p { margin-top: 6px; font-size: 19px; line-height: 1.45; }
+.lang-pair [lang=hi] p { font-size: 21px; }
+
+.how { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 28px; }
+.how li { display: grid; grid-template-columns: 32px 1fr; column-gap: 14px; align-content: start; }
+.how .n { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--border-strong); display: grid; place-items: center; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+.how h3 { font-size: 17.5px; padding-top: 3px; }
+.how p { margin-top: 6px; color: var(--text-2); }
+
+.wa-list { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 18px; }
+.wa-list li { display: grid; grid-template-columns: 18px 1fr; column-gap: 10px; }
+.wa-list b { font-weight: 650; }
+.wa-list p { grid-column: 2; color: var(--text-2); font-size: 15px; margin-top: 2px; }
+.wa-list .check { grid-row: span 2; }
+.chat { margin: 0; border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--bg-subtle); box-shadow: var(--shadow); overflow: hidden; }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; background: var(--bg); border-bottom: 1px solid var(--border); font-size: 14px; }
+.chat-head b { font-weight: 650; }
+.chat-head span { color: var(--text-3); font-size: 13px; }
+.chat-body { display: flex; flex-direction: column; gap: 10px; padding: 18px 16px; }
+.msg { align-self: flex-start; max-width: 88%; padding: 10px 13px; border-radius: 12px; border-top-left-radius: 4px; background: var(--bg); border: 1px solid var(--border); font-size: 14.5px; line-height: 1.45; }
+.msg.me { align-self: flex-end; background: var(--accent-soft); border-color: transparent; border-radius: 12px; border-top-right-radius: 4px; }
+.msg small { display: block; margin-top: 4px; font-size: 12px; color: var(--text-3); }
+.day { align-self: center; font-size: 12px; color: var(--text-3); background: var(--bg-muted); padding: 2px 10px; border-radius: 999px; }
+.pilot { margin-top: 40px; padding: 22px 24px; border-radius: var(--r-xl); background: var(--accent-soft); display: grid; gap: 14px; justify-items: start; }
+.pilot h3 { font-size: 20px; color: var(--accent-text); }
+.pilot p { color: var(--text); max-width: 44em; }
+
+.plans { margin-top: 36px; display: grid; gap: 16px; }
+.plan { border: 1px solid var(--border); border-radius: var(--r-xl); background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+.plan.pick { border-color: var(--accent); box-shadow: var(--shadow); }
+.plan-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.plan h3 { font-size: 20px; }
+.plan .for { color: var(--text-2); font-size: 15px; margin-top: 4px; }
+.price { font-size: 36px; font-weight: 700; font-stretch: 108%; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.price small { font-size: 15px; font-weight: 500; color: var(--text-3); letter-spacing: 0; margin-left: 2px; }
+.ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; color: var(--text-2); font-size: 15px; }
+.plan .btn { margin-top: auto; align-self: flex-start; }
+.plans-fine { margin-top: 16px; font-size: 14px; color: var(--text-3); max-width: 46em; }
+
+.record { margin-top: 32px; display: grid; gap: 16px; }
+.record figure { margin: 0; padding: 20px 22px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-subtle); }
+.record figcaption { font-size: 13px; font-weight: 600; color: var(--text-3); }
+.record blockquote { margin: 8px 0 0; font-size: 18px; line-height: 1.5; }
+.record ul { margin: 0; padding-left: 20px; color: var(--text-2); display: grid; gap: 8px; }
+
+.faq-list { margin-top: 24px; border-top: 1px solid var(--border); }
+.faq-list details { border-bottom: 1px solid var(--border); }
+.faq-list summary { list-style: none; cursor: pointer; padding: 18px 36px 18px 0; position: relative; font-size: 16.5px; font-weight: 600; }
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 9px; height: 9px; margin-top: -7px; border-right: 1.6px solid var(--text-3); border-bottom: 1.6px solid var(--text-3); transform: rotate(45deg); transition: transform .2s var(--ease); }
+.faq-list details[open] summary::after { transform: rotate(-135deg); margin-top: -2px; }
+.faq-list details p { padding: 0 0 20px; color: var(--text-2); max-width: 42em; }
+
+.cta { margin-top: 96px; background: var(--band); color: var(--band-text); border-radius: var(--r-xl); padding: 36px 24px; display: grid; gap: 22px; justify-items: start; }
+.cta h2 { font-size: clamp(26px, 3.4vw, 36px); font-weight: 680; }
+.cta p { margin-top: 8px; color: var(--band-text-2); }
+.cta .btn { background: var(--band-text); border-color: transparent; color: var(--band); }
+
+.foot { margin-top: 72px; border-top: 1px solid var(--border); }
+.foot .wrap { padding-block: 28px 36px; display: grid; gap: 14px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
+.foot-links a { color: var(--text-2); text-decoration: none; }
+.foot-fine { font-size: 13px; color: var(--text-3); }
+
+@media (min-width: 760px) {
+  .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); }
+  .card form, .card .status { padding: 28px; }
+  .shot { grid-template-columns: minmax(0, 1.5fr) minmax(250px, 1fr); }
+  .side { border-top: 0; border-left: 1px solid var(--border); }
+  .who { order: 0; flex-basis: auto; }
+  .moments { grid-template-columns: 1fr 1fr; }
+  .jobs { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  .how { grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .plans { grid-template-columns: 1fr 1fr; }
+  .record { grid-template-columns: 1fr 1fr; align-items: start; }
+  .pilot { grid-template-columns: 1fr auto; align-items: center; padding: 28px 32px; }
+  .cta { grid-template-columns: 1fr auto; align-items: center; padding: 44px 48px; }
+  .foot .wrap { grid-template-columns: auto 1fr; align-items: center; }
+  .foot-links { justify-content: flex-end; }
+  .foot-fine { grid-column: 1 / -1; }
+}
+@media (min-width: 1080px) {
+  .wrap { padding-left: max(40px, env(safe-area-inset-left, 0px)); padding-right: max(40px, env(safe-area-inset-right, 0px)); }
+  .nav { display: flex; }
+  .hero { grid-template-columns: minmax(0, 1fr) 430px; gap: 28px 72px; padding-block: 72px; align-items: start; }
+  .hero-copy { padding-top: 12px; grid-column: 1; grid-row: 1; }
+  .points { grid-column: 1; grid-row: 2; }
+  .hero-form { grid-column: 2; grid-row: 1 / span 2; }
+  .section { padding-top: 112px; }
+  .split { grid-template-columns: 1fr 1fr; gap: 72px; }
+  .faq { display: grid; grid-template-columns: 1fr 2fr; gap: 48px; align-items: start; }
+  .faq .faq-list { margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<script>window.DESKWALA_API = ''; // set to the voice-agent server URL to switch on the instant call-back</script>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 22 22"><rect width="22" height="22" rx="6" fill="var(--accent)"/><rect x="5.5" y="8" width="2.4" height="6" rx="1.2" fill="var(--bg)"/><rect x="9.8" y="5" width="2.4" height="12" rx="1.2" fill="var(--bg)"/><rect x="14.1" y="9" width="2.4" height="4" rx="1.2" fill="var(--bg)"/></symbol>
+  <symbol id="tick" viewBox="0 0 20 20"><circle cx="10" cy="10" r="10" fill="var(--accent-soft)"/><path d="M6 10.2l2.6 2.6L14 7.4" fill="none" stroke="var(--accent-text)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z" fill="currentColor"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="wordmark" href="#top" aria-label="Deskwala home"><svg width="22" height="22"><use href="#logo"/></svg>Deskwala <small lang="hi">डेस्कवाला</small></a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#what">What it does</a>
+      <a href="#whatsapp">No-shows</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn small" href="#get-a-call">Get a call</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="wrap hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+      <p class="eyebrow">AI receptionist for clinics in Jaipur</p>
+      <h1 id="hero-title">Every patient call, answered. In <span lang="hi">हिन्दी</span> and English.</h1>
+      <p class="lede">Deskwala picks up when your front desk can't. It books appointments, tells patients your timings and fees, and follows up on WhatsApp so fewer patients miss their visit.</p>
+    </div>
+    <div class="hero-form">
+      <div class="card" id="get-a-call">
+        <form id="callform" novalidate>
+          <h2>Hear it on your own phone</h2>
+          <p class="sub">Leave your number. Deskwala calls you within a minute and talks to you like a patient would.</p>
+
+          <label for="f-name">Your name</label>
+          <input type="text" id="f-name" autocomplete="name">
+          <p class="error" id="e-name" hidden></p>
+
+          <label for="f-phone">Mobile number</label>
+          <input type="tel" id="f-phone" inputmode="tel" autocomplete="tel" value="+91 ">
+          <p class="error" id="e-phone" hidden></p>
+
+          <label for="f-clinic">Clinic name <span class="opt">optional</span></label>
+          <input type="text" id="f-clinic" autocomplete="organization">
+
+          <label class="consent" for="f-consent">
+            <input type="checkbox" id="f-consent">
+            <span>I agree to get one call from Deskwala, an AI assistant, on this number. The call is recorded.</span>
+          </label>
+          <p class="error" id="e-consent" hidden></p>
+
+          <p class="banner" id="banner" role="alert" hidden></p>
+          <button type="submit" class="btn large submit" id="submit"><svg width="18" height="18"><use href="#phone"/></svg><span>Call me now</span></button>
+          <p class="fine">One call, in Hindi or English. We won't call again unless you ask.</p>
+        </form>
+
+        <div class="status" id="status" hidden>
+          <p class="status-eyebrow">Calling</p>
+          <p class="status-number" id="s-number" tabindex="-1"></p>
+          <ol class="steps-live" id="s-steps">
+            <li class="st" data-k="queued"><span class="dot"></span><b>Request received</b><span>Your call is in line.</span></li>
+            <li class="st" data-k="dialing"><span class="dot"></span><b>Dialing</b><span>Your phone should ring any second.</span></li>
+            <li class="st" data-k="in_progress"><span class="dot"></span><b>On the call</b><span>Ask it anything a patient would.</span></li>
+            <li class="st" data-k="completed"><span class="dot"></span><b>Done</b><span>Call finished.</span></li>
+          </ol>
+          <div class="outcome" id="s-outcome" hidden></div>
+          <button type="button" class="btn secondary" id="s-reset" hidden>Use a different number</button>
+          <p class="preview-note" id="s-preview" hidden>Preview only: no real call is placed from this page.</p>
+        </div>
+      </div>
+    </div>
+    <ul class="points">
+      <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Answers in the patient's language, and switches when they do</li>
+      <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Books straight into your appointment calendar</li>
+      <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>WhatsApp confirmations and reminders, and a nudge to rebook after a missed visit</li>
+      <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Every call recorded and transcribed for you to check</li>
+    </ul>
+  </section>
+
+  <section class="wrap" aria-label="What a call sounds like">
+    <figure class="showcase">
+      <div class="bar">
+        <span class="live"><i></i>Live call</span>
+        <span class="who">+91 98••• ••210 · Shree Dental Care, Malviya Nagar</span>
+        <time>01:48</time>
+      </div>
+      <div class="shot">
+        <div class="transcript">
+          <div class="bubble a" lang="hi">नमस्ते, श्री डेंटल केयर से प्रिया बोल रही हूँ। यह कॉल रिकॉर्ड हो रही है। बताइए, क्या मदद करूँ?</div>
+          <div class="bubble u" lang="hi">कल शाम को डॉक्टर साहब मिलेंगे? दाँत में दर्द है।</div>
+          <div class="bubble a" lang="hi">जी, कल शाम 6:30 बजे डॉ. अग्रवाल के साथ स्लॉट खाली है। बुक कर दूँ?</div>
+          <div class="bubble u">Haan, kar dijiye. Fees kitni hai?</div>
+          <div class="bubble a" lang="hi">कंसल्टेशन फ़ीस ₹500 है। आपकी अपॉइंटमेंट कल शाम 6:30 बजे पक्की हो गई है।</div>
+        </div>
+        <div class="side">
+          <p class="side-title">What Deskwala did</p>
+          <ol class="actions">
+            <li>Checked free slots<span>Tomorrow evening, Dr. Agarwal</span></li>
+            <li>Booked the appointment<span>Fri 6:30 PM, tooth pain</span></li>
+            <li>Answered a question<span>Consultation fee</span></li>
+            <li>Sent a WhatsApp confirmation<span>Reminder planned for Fri morning</span></li>
+          </ol>
+          <dl class="meta">
+            <div><dt>Language</dt><dd>Hindi, Hinglish</dd></div>
+            <div><dt>Outcome</dt><dd><span class="pill">Booked</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <figcaption class="vh">Example call: a patient books a dental appointment in Hindi while Deskwala checks the calendar and books a slot.</figcaption>
+    </figure>
+    <p class="example-tag">An example call. The clinic, doctor and fee are made up.</p>
+  </section>
+
+  <section class="wrap section" id="missed" aria-labelledby="missed-title">
+    <h2 id="missed-title" class="section-title">The calls your front desk can't get to</h2>
+    <p class="section-lede">A patient who hears the phone ring out usually calls the next clinic on the list. Deskwala takes the calls that fall through the gaps in your day.</p>
+    <div class="moments">
+      <div><b>OPD rush <small>10 AM to 1 PM</small></b><p>The receptionist is handling a queue at the counter while the phone keeps ringing.</p></div>
+      <div><b>Lunch and breaks</b><p>Nobody is at the desk, but patients still call to ask if the doctor is in.</p></div>
+      <div><b>After closing</b><p>Many patients only get time to call at night, after work.</p></div>
+      <div><b>Sundays and holidays</b><p>The clinic is shut. Deskwala still answers and books for the next working day.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="what" aria-labelledby="what-title">
+    <h2 id="what-title" class="section-title">What Deskwala does at your clinic</h2>
+    <dl class="jobs">
+      <div><dt>Books, moves and cancels appointments</dt><dd>Checks which doctor is free and books the slot while the patient is on the line.</dd></div>
+      <div><dt>Answers the usual questions</dt><dd>Timings, fees, which doctor sits on which day, directions, parking. You tell us the answers once.</dd></div>
+      <div><dt>Passes the rest to your staff</dt><dd>Emergencies and anything it can't answer go to your team with the caller's number and a note on what they wanted.</dd></div>
+      <div><dt>Keeps a record of every call</dt><dd>A recording and a written transcript of each call, so you can see exactly what was said.</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap section split" id="whatsapp" aria-labelledby="wa-title">
+    <div>
+      <h2 id="wa-title" class="section-title">Fewer empty chairs</h2>
+      <p class="section-lede">A booked patient who doesn't turn up is a slot nobody else could take. Deskwala keeps in touch with each patient on WhatsApp from the moment they book.</p>
+      <ul class="wa-list">
+        <li><svg class="check" width="18" height="18"><use href="#tick"/></svg><b>Confirmation right after booking</b><p>Date, time, doctor and address, in one message.</p></li>
+        <li><svg class="check" width="18" height="18"><use href="#tick"/></svg><b>A reminder before the visit</b><p>So the appointment doesn't slip their mind. If it is moved or cancelled, the old reminder is dropped.</p></li>
+        <li><svg class="check" width="18" height="18"><use href="#tick"/></svg><b>A nudge to rebook after a missed visit</b><p>Mark a patient as missed and Deskwala invites them to pick a new time. It skips anyone who has already rebooked.</p></li>
+        <li><svg class="check" width="18" height="18"><use href="#tick"/></svg><b>A note to you when a call needs attention</b><p>New bookings, cancellations, callbacks and emergencies reach your clinic's WhatsApp right after the call.</p></li>
+      </ul>
+    </div>
+    <figure class="chat" aria-label="Example WhatsApp messages to a patient">
+      <div class="chat-head"><svg width="22" height="22"><use href="#logo"/></svg><div><b>Shree Dental Care</b><br><span>WhatsApp, sent by Deskwala</span></div></div>
+      <div class="chat-body">
+        <span class="day">Thursday</span>
+        <p class="msg">Your appointment with Dr. Agarwal is confirmed for Fri, 6:30 PM at Shree Dental Care, Malviya Nagar.<small>2:14 PM</small></p>
+        <span class="day">Friday</span>
+        <p class="msg" lang="hi">नमस्ते, आज शाम 6:30 बजे डॉ. अग्रवाल के साथ आपकी अपॉइंटमेंट है। मिलते हैं!<small>10:00 AM</small></p>
+        <span class="day">Saturday</span>
+        <p class="msg">We missed you yesterday. Would you like a new time with Dr. Agarwal? Call us on 0141 ••• •••• and we will fit you in.<small>11:30 AM</small></p>
+      </div>
+      <figcaption class="vh">Example: a booking confirmation, a same-day reminder in Hindi, and a message to rebook after a missed visit.</figcaption>
+    </figure>
+  </section>
+
+  <section class="wrap section split" id="language" aria-labelledby="lang-title">
+    <div>
+      <h2 id="lang-title" class="section-title">Talks the way your patients do</h2>
+      <p class="section-lede">Deskwala answers in the language the patient starts in, and follows them when they mix Hindi and English mid-sentence. The Hindi is spoken with a Hindi voice, not English read with an accent.</p>
+    </div>
+    <div class="lang-pair" aria-label="The same confirmation in English and Hindi">
+      <figure><figcaption>English</figcaption><p>Your appointment with Dr. Agarwal is confirmed for tomorrow at 6:30 PM.</p></figure>
+      <figure lang="hi"><figcaption lang="en">Hindi</figcaption><p>आपकी अपॉइंटमेंट कल शाम 6:30 बजे डॉ. अग्रवाल के साथ पक्की हो गई है।</p></figure>
+    </div>
+  </section>
+
+  <section class="wrap section" id="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="section-title">Set up in a visit, not a project</h2>
+    <ol class="how">
+      <li><span class="n">1</span><h3>We visit your clinic</h3><p>We note your doctors, timings, fees and the questions patients ask most, and build Deskwala around them.</p></li>
+      <li><span class="n">2</span><h3>Forward your missed calls</h3><p>You keep your number. Calls you don't pick up are forwarded to Deskwala. We help you switch it on.</p></li>
+      <li><span class="n">3</span><h3>Check the calls, we tune it</h3><p>Listen to the recordings. Tell us what to change and the next call uses it.</p></li>
+    </ol>
+    <div class="pilot">
+      <div>
+        <h3>Free for the first 30 days</h3>
+        <p>We start with your missed calls only, so nothing changes for patients who already get through. If Deskwala isn't useful after a month, you stop and pay nothing.</p>
+      </div>
+      <a class="btn" href="#get-a-call">Try the demo call</a>
+    </div>
+  </section>
+
+  <section class="wrap section" id="pricing" aria-labelledby="price-title">
+    <h2 id="price-title" class="section-title">Pricing</h2>
+    <p class="section-lede">Monthly, no lock-in. Setup is included in both plans.</p>
+    <div class="plans">
+      <article class="plan">
+        <div>
+          <div class="plan-head"><h3>Starter</h3><p class="price">₹4,999<small>/month</small></p></div>
+          <p class="for">For a single-doctor clinic that misses calls in busy hours.</p>
+        </div>
+        <ul class="ticks">
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Missed and after-hours calls on one number</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Appointment booking and common questions</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>WhatsApp confirmations, reminders and rebooking nudges</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Recordings and transcripts of every call</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Up to 500 call minutes a month</li>
+        </ul>
+        <a class="btn secondary" href="#get-a-call">Start the free pilot</a>
+      </article>
+      <article class="plan pick">
+        <div>
+          <div class="plan-head"><h3>Growth</h3><p class="price">₹9,999<small>/month</small></p></div>
+          <p class="for">For clinics with several doctors or a steady flow of calls all day.</p>
+        </div>
+        <ul class="ticks">
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Everything in Starter</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Can answer all calls, not only missed ones</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Bookings across several doctors</li>
+          <li><svg class="check" width="18" height="18"><use href="#tick"/></svg>Up to 1,500 call minutes a month</li>
+        </ul>
+        <a class="btn" href="#get-a-call">Start the free pilot</a>
+      </article>
+    </div>
+    <p class="plans-fine">If you go over your minutes in a month, we'll talk to you before charging anything extra.</p>
+  </section>
+
+  <section class="wrap section" id="recording" aria-labelledby="rec-title">
+    <h2 id="rec-title" class="section-title">Calls are recorded. Patients are told.</h2>
+    <div class="record">
+      <figure>
+        <figcaption>What every caller hears first</figcaption>
+        <blockquote lang="hi">“नमस्ते, [आपके क्लिनिक का नाम] से प्रिया बोल रही हूँ। यह कॉल रिकॉर्ड हो रही है।”</blockquote>
+      </figure>
+      <ul>
+        <li>Every call is recorded and transcribed so you can check what Deskwala said.</li>
+        <li>WhatsApp messages go only to patients who agreed to get them.</li>
+        <li>Deskwala says at the start of each call that it is recorded.</li>
+        <li>Recordings are for your clinic. We don't use your patients' calls to sell anything.</li>
+        <li>Our demo only calls people who ask for it on this page, and we keep a record of that consent.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap section faq" id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="section-title">Questions</h2>
+    <div class="faq-list">
+      <details><summary>Will Deskwala really call me?</summary><p>Yes. Fill in the form at the top and Deskwala calls the number you give, usually within a minute. Talk to it the way a patient would: ask for an appointment, ask about fees, switch to Hindi halfway.</p></details>
+      <details><summary>Do I need a new phone number?</summary><p>No. You keep your clinic's number. Calls you don't answer are forwarded to Deskwala using call forwarding, which most mobile and landline connections support. We set it up with you.</p></details>
+      <details><summary>How does the WhatsApp part work?</summary><p>We connect a WhatsApp Business number for your clinic during setup. Deskwala only messages patients who agreed to get messages, and never at night: anything due between 9 PM and 9 AM waits until morning.</p></details>
+      <details><summary>Will patients know they are talking to an AI?</summary><p>Deskwala answers as your clinic's front desk, with a name you pick, like Priya or Rajeev. If a patient asks whether it is a person, it tells them the truth. Anyone who wants a person can ask, and your staff get their number.</p></details>
+      <details><summary>What happens when Deskwala can't help?</summary><p>It tells the patient someone from the clinic will call back, and sends your staff the number and a note on what the patient wanted. For anything that sounds like an emergency, it asks them to come in or call the doctor directly.</p></details>
+      <details><summary>Does it give medical advice?</summary><p>No. Deskwala handles the front desk: appointments, timings, fees, directions. Questions about symptoms or medicines go to your doctor.</p></details>
+      <details><summary>How long does setup take?</summary><p>Usually a few days after our visit. We need your doctors, timings, fees and the common questions patients ask.</p></details>
+      <details><summary>Can I stop anytime?</summary><p>Yes. The first 30 days are free, and after that it is month to month. Turn off call forwarding and Deskwala stops getting calls.</p></details>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="cta" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">Hear Deskwala answer a call</h2>
+        <p>Leave your number and it calls you within a minute. Or write to us at hello@ekamone.com.</p>
+      </div>
+      <a class="btn large" href="#get-a-call"><svg width="18" height="18"><use href="#phone"/></svg>Get a call now</a>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <a class="wordmark" href="#top"><svg width="22" height="22"><use href="#logo"/></svg>Deskwala</a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="#what">What it does</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#recording">Recording and consent</a>
+      <a href="mailto:hello@ekamone.com">hello@ekamone.com</a>
+    </nav>
+    <p class="foot-fine">© 2026 Deskwala, Jaipur. We only call people who ask us to. All calls are recorded.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  // Where call requests go. '' = not connected yet (falls back to email), 'mock' = preview simulation,
+  // otherwise the voice-agent server's base URL, e.g. 'https://api.example.com'.
+  const API = window.DESKWALA_API ?? 'mock';
+  const CONTACT = 'hello@ekamone.com';
+  const $ = (id) => document.getElementById(id);
+  const form = $('callform'), status = $('status');
+  const ORDER = ['queued', 'dialing', 'in_progress', 'completed'];
+
+  function normalizePhone(raw) {
+    const digits = raw.replace(/\D/g, '');
+    let local = digits.length === 12 && digits.startsWith('91') ? digits.slice(2) : digits;
+    if (local.length === 11 && local.startsWith('0')) local = local.slice(1);
+    return /^[6-9]\d{9}$/.test(local) ? '+91' + local : null;
+  }
+  const pretty = (e) => e.replace(/^\+91(\d{5})(\d{5})$/, '+91 $1 $2');
+
+  function setErr(k, msg) {
+    const el = $('e-' + k), input = $('f-' + k);
+    el.textContent = msg || ''; el.hidden = !msg;
+    if (msg) { input.setAttribute('aria-invalid', 'true'); input.setAttribute('aria-describedby', 'e-' + k); }
+    else { input.removeAttribute('aria-invalid'); input.removeAttribute('aria-describedby'); }
+  }
+
+  function showStatus(phone) {
+    form.hidden = true; status.hidden = false;
+    $('s-number').textContent = pretty(phone);
+    $('s-preview').hidden = API !== 'mock';
+    $('s-number').focus({ preventScroll: true });
+  }
+
+  function paint(st, outcome) {
+    const i = ORDER.indexOf(st);
+    document.querySelectorAll('#s-steps .st').forEach((li, j) => {
+      li.className = 'st' + (j < i || st === 'completed' ? ' done' : j === i ? ' current' : '');
+    });
+    const out = $('s-outcome');
+    if (st === 'completed') {
+      out.className = 'outcome';
+      out.innerHTML = '<strong>Thanks for trying Deskwala</strong><p>Want it for your clinic? Reply to us at ' + CONTACT + ' or ask on the call, and we will set up a visit.</p>';
+      out.hidden = false; $('s-reset').hidden = false;
+    } else if (st === 'no_answer' || st === 'failed') {
+      out.className = 'outcome neutral';
+      out.innerHTML = st === 'no_answer'
+        ? '<strong>We couldn’t reach you</strong><p>The phone wasn’t answered. Try again when you’re free to talk.</p>'
+        : '<strong>The call didn’t go through</strong><p>Something went wrong on our side. Try again, or write to ' + CONTACT + '.</p>';
+      out.hidden = false; $('s-reset').hidden = false;
+    }
+  }
+
+  async function poll(id) {
+    let wait = 2000;
+    for (;;) {
+      await new Promise((r) => setTimeout(r, wait));
+      try {
+        const r = await fetch(API + '/api/outreach/call-requests/' + encodeURIComponent(id));
+        if (r.status === 404) { reset(); return; }
+        const d = await r.json();
+        paint(d.status);
+        if (['completed', 'failed', 'no_answer'].includes(d.status)) return;
+        wait = 2000;
+      } catch { wait = Math.min(8000, wait * 2); }
+    }
+  }
+
+  function simulate() {
+    const seq = [['queued', 0], ['dialing', 1500], ['in_progress', 4500], ['completed', 9500]];
+    seq.forEach(([s, t]) => setTimeout(() => paint(s), t));
+  }
+
+  function reset() {
+    status.hidden = true; form.hidden = false;
+    $('s-outcome').hidden = true; $('s-reset').hidden = true;
+    $('f-phone').focus();
+  }
+  $('s-reset').addEventListener('click', reset);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = $('f-name').value.trim();
+    const phone = normalizePhone($('f-phone').value);
+    const clinic = $('f-clinic').value.trim();
+    const consent = $('f-consent').checked;
+    const bare = $('f-phone').value.replace(/[\s+]/g, '');
+    setErr('name', name ? '' : 'Please tell us your name.');
+    setErr('phone', !bare || bare === '91' ? 'Enter the number we should call.' : phone ? '' : 'Enter a 10-digit Indian mobile number.');
+    setErr('consent', consent ? '' : 'Please agree so Deskwala is allowed to call you.');
+    $('banner').hidden = true;
+    const firstBad = ['name', 'phone', 'consent'].find((k) => !$('e-' + k).hidden);
+    if (firstBad) { $('f-' + firstBad).focus(); return; }
+
+    if (API === 'mock') { showStatus(phone); paint('queued'); simulate(); return; }
+    if (!API) {
+      // Instant call-back not connected yet: hand the request over by email instead.
+      const body = 'Please call me for a Deskwala demo.%0D%0AName: ' + encodeURIComponent(name) + '%0D%0APhone: ' + encodeURIComponent(phone) + (clinic ? '%0D%0AClinic: ' + encodeURIComponent(clinic) : '');
+      $('banner').textContent = 'Our instant call-back is being switched on. Send us this email and we will call you today: ' + CONTACT;
+      $('banner').hidden = false;
+      location.href = 'mailto:' + CONTACT + '?subject=Deskwala%20demo%20call&body=' + body;
+      return;
+    }
+
+    const btn = $('submit'); btn.disabled = true; btn.lastElementChild.textContent = 'Requesting your call…';
+    try {
+      const r = await fetch(API + '/api/outreach/call-requests', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, phone, consent: true, ...(clinic ? { company: clinic } : {}) }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.status === 429) throw new Error(d.detail || 'Too many requests. Please try again in a few minutes.');
+      if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'Please check your details and try again.');
+      showStatus(phone); paint(d.status || 'queued'); poll(d.id);
+    } catch (err) {
+      $('banner').textContent = 'We couldn’t place your request. ' + err.message;
+      $('banner').hidden = false;
+    } finally {
+      btn.disabled = false; btn.lastElementChild.textContent = 'Call me now';
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
