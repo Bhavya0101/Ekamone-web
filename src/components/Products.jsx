@@ -89,7 +89,7 @@ export default function Products() {
           </h2>
         </div>
 
-        <article className="product-anim feature-card grid lg:grid-cols-2 gap-12 items-center">
+        <article className="product-anim feature-card grid lg:grid-cols-2 gap-12 items-center [&>*]:min-w-0">
           <div>
             <div className="flex flex-wrap items-center gap-3 mb-6">
               <span className="font-mono text-xs uppercase tracking-widest text-primary/50">Product 01</span>
@@ -111,10 +111,10 @@ export default function Products() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6">
+            <div className="flex flex-col items-start gap-3">
               <a
                 href="https://deskwala.ekamone.com"
-                className="magnetic-btn magnetic-btn-primary px-7 py-4 text-base gap-2 whitespace-nowrap"
+                className="magnetic-btn magnetic-btn-primary px-4 min-[380px]:px-5 sm:px-7 py-4 text-[13px] min-[380px]:text-sm sm:text-base gap-2 text-center min-[340px]:whitespace-nowrap w-full sm:w-auto"
               >
                 Hear Deskwala answer a call <ArrowUpRight size={16} />
               </a>
